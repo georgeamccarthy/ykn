@@ -2,9 +2,11 @@
 from __future__ import division
 from __future__ import absolute_import
 
+import xp
+
 
 def y(params, gammam, gammac, gammamhat, gammachat, gammae, YT, debug=False):
-    from numpy import zeros, arange, ndarray, array
+    from xp import zeros, arange, ndarray, array
 
     # Return float if input gammas are a single data point of type float.
     if isinstance(gammae, float) or isinstance(gammae, int):
@@ -70,7 +72,7 @@ def y(params, gammam, gammac, gammamhat, gammachat, gammae, YT, debug=False):
 
 
 def yc_approx(params, gammam, gammacs, gamma_self, YT=None, debug=False):
-    from numpy import zeros, arange, ndarray, array
+    from xp import zeros, arange, ndarray, array
 
     e_e = params.e_e
     e_b = params.e_b
@@ -110,7 +112,7 @@ def yc_approx(params, gammam, gammacs, gamma_self, YT=None, debug=False):
     gammacshat = get_gammahat(gamma_self, gammacs)
 
     nineshape = (9, len_t)
-    Yc = zeros(nineshape)
+    Yc = [None] * 9  # rows; assembled below by xp.rows
 
     # Compute Yc in each functional regime.
     Yc[0] = YT
@@ -140,6 +142,7 @@ def yc_approx(params, gammam, gammacs, gamma_self, YT=None, debug=False):
     )
     Yc[7] = inner_term ** (3 / 7)
     Yc[8] = inner_term
+    Yc = xp.rows(nineshape, Yc)
 
     # gammac, gammachat across all 9 regimes in two broadcast ops.
     gammac    = gammacs / (1 + Yc)
@@ -167,7 +170,7 @@ def yc_approx(params, gammam, gammacs, gamma_self, YT=None, debug=False):
         return 1.0 / (1.0 + (a / b) ** pl)
 
     one = 1.0
-    w_smooth = zeros(nineshape)
+    w_smooth = [None] * 9  # rows; assembled below by xp.rows
     w_smooth[0] = (_less_than(gammac[0], gammam)
                    * _less_than(gammac[0], gammamhat))
     w_smooth[1] = (_less_than(gammac[1], gammam)
@@ -207,6 +210,7 @@ def yc_approx(params, gammam, gammacs, gamma_self, YT=None, debug=False):
     # by accident can fire with a nonsense Yc value (e.g. regime 3
     # producing Yc ~ 1e-5 at t ~ 1e-6 d for some param sets) and pull
     # the smoothed Yc result with it.
+    w_smooth = xp.rows(nineshape, w_smooth)
     plausible = _less_than(Yc, 10.0 * YT) * _less_than(1e-3, Yc)
     w_smooth = w_smooth * plausible
 
@@ -295,7 +299,7 @@ def get_gammahat(gamma_self, gamma):
 
 # Compute Y Thomson given p, gammam and gammacs.
 def yt(params, gammam, gammacs):
-    from numpy import ndarray, array, arange
+    from xp import ndarray, array, arange
 
     p = params.p
 
@@ -379,7 +383,7 @@ def YT_slow_approx(params, gammam, gammacs, t_2_row):
 
 # JBH A15 solved numerically for exact YT_slow.
 def YT_slow_exact(params, gammam, gammacs):
-    from numpy import arange, zeros
+    from xp import arange, zeros
     from scipy.optimize import fsolve
 
     p = params.p
@@ -412,7 +416,7 @@ def YT_transition(params):
 # Computes the transition time between fast and slow regimes in the Thomson
 # regime. Useful for plotting.
 def fs_transtime(params, gammam, gammacs, t):
-    from numpy import where
+    from xp import where
 
     YTfast = YT_fast(params, gammam, gammacs)
     valid_slow = where(YTfast < YT_transition(params))
