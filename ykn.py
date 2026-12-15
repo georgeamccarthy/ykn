@@ -9,7 +9,7 @@ def y(params, gammam, gammac, gammamhat, gammachat, gammae, YT, debug=False):
     from xp import zeros, arange, ndarray, array
 
     # Return float if input gammas are a single data point of type float.
-    if isinstance(gammae, float) or isinstance(gammae, int):
+    if xp.is_scalar(gammae):
         dims = 0
         # For a 1D array, dimension can be time of frequency.
         len_tq = 1
@@ -79,7 +79,7 @@ def yc_approx(params, gammam, gammacs, gamma_self, YT=None, debug=False):
     p = params.p
 
     # Return float if input gammas are a single data point of type float.
-    if isinstance(gammam, float) or isinstance(gammam, int):
+    if xp.is_scalar(gammam):
         dims = 0
         len_t = 1
     # Return 1d array if input gammas are 1d array.
