@@ -213,6 +213,13 @@ def yc_approx(params, gammam, gammacs, gamma_self, YT=None, debug=False):
                    * _less_than(gammamhat, gammac[8])
                    * _less_than(Yc[8], one))
 
+    # With several solutions for gammac the largest is the one observed
+    # (NAS09 sec. 5): the electrons do not have time to cool past it. So
+    # where regime 8 holds (gammamhat < gammac, Yc < 1), the regimes with
+    # Yc > 1 do not.
+    for i in (0, 1, 5, 7):
+        w_smooth[i] = w_smooth[i] * (1.0 - w_smooth[8])
+
     # Plausibility gate: drop a regime whose analytic Yc[i] is many orders
     # of magnitude above YT. There is no lower limit: where only the
     # nu^(1/3) tail is below the KN limit (regimes 3 and 8) Yc is tiny.
