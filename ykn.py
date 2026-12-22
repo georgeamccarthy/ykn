@@ -138,7 +138,7 @@ def yc_approx(params, gammam, gammacs, gamma_self, YT=None, debug=False):
         * 1
         / (3 - p)
         * (gammam / gammamhat) ** (-4 / 3)
-        * (gammam / gammacshat) ** (7 / 3)
+        * (gammam / gammacs) ** (7 / 3)
     )
     Yc[7] = inner_term ** (3 / 7)
     Yc[8] = inner_term
