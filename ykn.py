@@ -213,15 +213,11 @@ def yc_approx(params, gammam, gammacs, gamma_self, YT=None, debug=False):
                    * _less_than(gammamhat, gammac[8])
                    * _less_than(Yc[8], one))
 
-    # Plausibility gate: a regime is only believed if its analytic
-    # Yc[i] value sits in the physically sensible range — positive,
-    # not many orders of magnitude above YT, not vanishingly small.
-    # Without this, a regime whose geometric ordering happens to hold
-    # by accident can fire with a nonsense Yc value (e.g. regime 3
-    # producing Yc ~ 1e-5 at t ~ 1e-6 d for some param sets) and pull
-    # the smoothed Yc result with it.
+    # Plausibility gate: drop a regime whose analytic Yc[i] is many orders
+    # of magnitude above YT. There is no lower limit: where only the
+    # nu^(1/3) tail is below the KN limit (regimes 3 and 8) Yc is tiny.
     w_smooth = xp.rows(nineshape, w_smooth)
-    plausible = _less_than(Yc, 10.0 * YT) * _less_than(1e-3, Yc)
+    plausible = _less_than(Yc, 10.0 * YT)
     w_smooth = w_smooth * plausible
 
     # sum along axis 0 collapses the 9 regimes into per-t totals;
