@@ -120,7 +120,16 @@ def yc_approx(params, gammam, gammacs, gamma_self, YT=None, debug=False):
     # Alternate equation
     # Yc[1] = YT ** (2/3) * (gammacs / gammamhat) ** (-1/3)
     Yc[2] = YT * (gammacs / gammamhat) ** (-1 / 2)
-    Yc[3] = YT * gammacs ** -1 * gammamhat ** (1 / 2)
+    # gamma_c electrons scatter only the nu^(1/3) tail below nu_c. Holds for
+    # Yc < 1. e_e/e_b, not YT: the gamma_m electrons cool by synchrotron.
+    Yc[3] = (
+        e_e
+        / e_b
+        * (p - 2)
+        / (p - 1)
+        * (gammacs / gammam)
+        * (gammacs / gammacshat) ** (-4 / 3)
+    )
     Yc[4] = YT
     inner_term = (
         e_e
@@ -182,7 +191,8 @@ def yc_approx(params, gammam, gammacs, gamma_self, YT=None, debug=False):
                    * _less_than(gammac[2], gammachat[2])
                    * _less_than(Yc[2], one))
     w_smooth[3] = (_less_than(gammac[3], gammam)
-                   * _less_than(gammachat[3], gammac[3]))
+                   * _less_than(gammachat[3], gammac[3])
+                   * _less_than(Yc[3], one))
     w_smooth[4] = (_less_than(gammam, gammac[4])
                    * _less_than(gammac[4], gammachat[4])
                    * _less_than(Yc[4], one))
@@ -257,7 +267,7 @@ def yc_approx(params, gammam, gammacs, gamma_self, YT=None, debug=False):
         & (gammac[2] < gammachat[2])
         & (Yc[2] < 1)
     )
-    Yc_rules[3] = (gammac[3] < gammam) & (gammachat[3] < gammac[3])
+    Yc_rules[3] = (gammac[3] < gammam) & (gammachat[3] < gammac[3]) & (Yc[3] < 1)
     Yc_rules[4] = (gammam < gammac[4]) & (gammac[4] < gammachat[4]) & (Yc[4] < 1)
     Yc_rules[5] = (
         (gammam < gammac[5])
