@@ -141,11 +141,13 @@ def yc_approx(params, gammam, gammacs, gamma_self, YT=None, debug=False):
     )
     Yc[5] = inner_term ** (2 / (p - 1))
     Yc[6] = inner_term
+    # gamma_c electrons scatter only the nu^(1/3) tail below nu_m: p - 2 from
+    # the electrons' energy, p - 1/3 from summing the tails of all electrons.
     inner_term = (
         e_e
         / e_b
-        * 1
-        / (3 - p)
+        * (p - 2)
+        / (p - 1 / 3)
         * (gammam / gammamhat) ** (-4 / 3)
         * (gammam / gammacs) ** (7 / 3)
     )
